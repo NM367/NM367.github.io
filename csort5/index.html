@@ -60,24 +60,31 @@ html,body{width:100%;height:100%;font-family:'Nunito',sans-serif;background:var(
 /* TITLE - 明るく爽やかな配色に */
 #titleScreen{
   z-index:10;gap:26px;overflow:hidden;
-  background:radial-gradient(ellipse at 50% 30%, rgba(255,220,150,0.55) 0%, rgba(255,160,210,0.35) 30%, rgba(140,180,255,0.22) 55%, rgba(15,12,41,0) 78%);
+  background:radial-gradient(ellipse at 50% 30%, rgba(255,220,150,0.7) 0%, rgba(255,140,210,0.5) 30%, rgba(140,180,255,0.32) 55%, rgba(15,12,41,0) 78%);
 }
+.title-burst{
+  position:absolute;top:26%;left:50%;width:340px;height:340px;margin-left:-170px;margin-top:-170px;
+  z-index:-1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle, rgba(255,255,255,.9) 0%, rgba(255,214,120,.55) 22%, rgba(255,120,210,.35) 45%, rgba(255,255,255,0) 72%);
+  animation:burstPulse 2.4s ease-in-out infinite;
+}
+@keyframes burstPulse{0%,100%{transform:scale(0.92);opacity:.75;}50%{transform:scale(1.12);opacity:1;}}
 .title-rays{
   position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:conic-gradient(from 0deg at 50% 32%,
-    rgba(255,225,130,0.22) 0deg, rgba(255,225,130,0) 15deg,
-    rgba(255,160,210,0.2) 30deg, rgba(255,160,210,0) 45deg,
-    rgba(140,200,255,0.2) 60deg, rgba(140,200,255,0) 75deg,
-    rgba(180,255,200,0.18) 90deg, rgba(180,255,200,0) 105deg,
-    rgba(255,225,130,0.22) 120deg, rgba(255,225,130,0) 135deg,
-    rgba(255,160,210,0.2) 150deg, rgba(255,160,210,0) 165deg,
-    rgba(140,200,255,0.2) 180deg, rgba(140,200,255,0) 195deg,
-    rgba(180,255,200,0.18) 210deg, rgba(180,255,200,0) 225deg,
-    rgba(255,225,130,0.22) 240deg, rgba(255,225,130,0) 255deg,
-    rgba(255,160,210,0.2) 270deg, rgba(255,160,210,0) 285deg,
-    rgba(140,200,255,0.2) 300deg, rgba(140,200,255,0) 315deg,
-    rgba(180,255,200,0.18) 330deg, rgba(180,255,200,0) 345deg, rgba(255,225,130,0.22) 360deg);
-  animation:raysSpin 22s linear infinite;
+    rgba(255,225,130,0.34) 0deg, rgba(255,225,130,0) 15deg,
+    rgba(255,160,210,0.32) 30deg, rgba(255,160,210,0) 45deg,
+    rgba(140,200,255,0.32) 60deg, rgba(140,200,255,0) 75deg,
+    rgba(180,255,200,0.28) 90deg, rgba(180,255,200,0) 105deg,
+    rgba(255,225,130,0.34) 120deg, rgba(255,225,130,0) 135deg,
+    rgba(255,160,210,0.32) 150deg, rgba(255,160,210,0) 165deg,
+    rgba(140,200,255,0.32) 180deg, rgba(140,200,255,0) 195deg,
+    rgba(180,255,200,0.28) 210deg, rgba(180,255,200,0) 225deg,
+    rgba(255,225,130,0.34) 240deg, rgba(255,225,130,0) 255deg,
+    rgba(255,160,210,0.32) 270deg, rgba(255,160,210,0) 285deg,
+    rgba(140,200,255,0.32) 300deg, rgba(140,200,255,0) 315deg,
+    rgba(180,255,200,0.28) 330deg, rgba(180,255,200,0) 345deg, rgba(255,225,130,0.34) 360deg);
+  animation:raysSpin 16s linear infinite;
 }
 .title-rays2{
   position:absolute;inset:0;z-index:-1;pointer-events:none;
@@ -159,7 +166,7 @@ html,body{width:100%;height:100%;font-family:'Nunito',sans-serif;background:var(
   filter:blur(2px);margin-top:4px;
 }
 .btn-primary{background:linear-gradient(135deg,#7b61ff,#ff6bdf);border:none;border-radius:50px;color:#fff;font-family:'Nunito',sans-serif;font-size:18px;font-weight:800;padding:13px 42px;cursor:pointer;box-shadow:0 4px 24px rgba(255,150,80,.45),0 4px 22px rgba(123,97,255,.35);transition:transform .1s;touch-action:manipulation;animation:btnGlowPulse 1.8s ease-in-out infinite;}
-@keyframes btnGlowPulse{0%,100%{box-shadow:0 4px 24px rgba(255,150,80,.45),0 4px 22px rgba(123,97,255,.35);}50%{box-shadow:0 4px 30px rgba(255,150,80,.75),0 4px 32px rgba(123,97,255,.65),0 0 40px rgba(255,107,223,.5);}}
+@keyframes btnGlowPulse{0%,100%{box-shadow:0 4px 26px rgba(255,150,80,.6),0 4px 26px rgba(123,97,255,.5),0 0 20px rgba(255,107,223,.35);}50%{box-shadow:0 4px 34px rgba(255,150,80,.9),0 4px 38px rgba(123,97,255,.8),0 0 50px rgba(255,107,223,.7);}}
 .btn-primary:active{transform:scale(0.95);}
 
 /* STAGE SELECT */
@@ -407,6 +414,7 @@ html,body{width:100%;height:100%;font-family:'Nunito',sans-serif;background:var(
 
 <!-- TITLE -->
 <div class="screen" id="titleScreen">
+  <div class="title-burst"></div>
   <div class="title-rays"></div>
   <div class="title-rays2"></div>
   <div class="title-sparkle" style="width:8px;height:8px;top:18%;left:15%;background:#ffe066;box-shadow:0 0 10px #ffe066;animation-delay:0s;"></div>
@@ -419,12 +427,19 @@ html,body{width:100%;height:100%;font-family:'Nunito',sans-serif;background:var(
   <div class="title-sparkle" style="width:7px;height:7px;top:80%;left:45%;background:#8ad1ff;box-shadow:0 0 10px #8ad1ff;animation-delay:2.1s;"></div>
   <div class="title-sparkle" style="width:6px;height:6px;top:45%;left:6%;background:#ffe066;box-shadow:0 0 10px #ffe066;animation-delay:.45s;"></div>
   <div class="title-sparkle" style="width:8px;height:8px;top:5%;left:75%;background:#b87bff;box-shadow:0 0 12px #b87bff;animation-delay:1.05s;"></div>
+  <div class="title-sparkle" style="width:6px;height:6px;top:28%;left:25%;background:#ff6b6b;box-shadow:0 0 10px #ff6b6b;animation-delay:.75s;"></div>
+  <div class="title-sparkle" style="width:9px;height:9px;top:50%;left:70%;background:#ffe066;box-shadow:0 0 12px #ffe066;animation-delay:1.35s;"></div>
+  <div class="title-sparkle" style="width:5px;height:5px;top:38%;left:48%;background:#b87bff;box-shadow:0 0 10px #b87bff;animation-delay:1.95s;"></div>
+  <div class="title-sparkle" style="width:7px;height:7px;top:90%;left:65%;background:#8ad1ff;box-shadow:0 0 10px #8ad1ff;animation-delay:.15s;"></div>
   <div class="title-emoji-float" style="top:20%;left:12%;animation-delay:0s;">✨</div>
   <div class="title-emoji-float" style="top:15%;left:78%;animation-delay:1s;">🎉</div>
   <div class="title-emoji-float" style="top:65%;left:8%;animation-delay:2s;">⭐</div>
   <div class="title-emoji-float" style="top:8%;left:50%;animation-delay:1.6s;">🌈</div>
   <div class="title-emoji-float" style="top:72%;left:88%;animation-delay:.6s;">💖</div>
   <div class="title-emoji-float" style="top:55%;left:92%;animation-delay:2.6s;">✨</div>
+  <div class="title-emoji-float" style="top:30%;left:35%;animation-delay:1.3s;">🎊</div>
+  <div class="title-emoji-float" style="top:78%;left:30%;animation-delay:2.3s;">💫</div>
+  <div class="title-emoji-float" style="top:42%;left:65%;animation-delay:.3s;">🎆</div>
   <div><div class="main-title">ちゃぷりそーと5</div><div class="sub-title">🧪 COLOR SORT PUZZLE 🧪</div></div>
   <div class="title-tubes" id="titleTubes"></div>
   <button class="btn-primary" id="btnStart">ステージをえらぶ ▶</button>
@@ -514,8 +529,8 @@ const COLORS=[
    GIMMICK TYPES
    ============================================================ */
 const GIMMICK={NONE:0,CURTAIN:1,LOCK:2,MAGNET:3,FROZEN:4,GHOST:5,RAINBOW:6};
-const TOTAL_STAGES=500;
-const MIN_STAGE=401;
+const TOTAL_STAGES=600;
+const MIN_STAGE=501;
 
 /* ============================================================
    ボール単位ギミック：セル値エンコード方式
@@ -526,7 +541,7 @@ const MIN_STAGE=401;
    3000      : RAINBOW（虹色玉）どんな色とも合体できる万能玉。色情報を持たない
                単一の特殊値（元の色は破棄される＝どの色にでも「なれる」ため不要）
    ※ FROZEN_BASE/GHOST_BASE/RAINBOW_BASEはセル値のエンコード基準値であり、
-     ステージ番号（401〜500）とは無関係。
+     ステージ番号（501〜600）とは無関係。
    ============================================================ */
 const FROZEN_BASE=1000, GHOST_BASE=2000, RAINBOW_BASE=3000;
 function isFrozen(cell){return cell>=FROZEN_BASE&&cell<FROZEN_BASE+100;}
@@ -572,8 +587,8 @@ function stageConfig(s){
   // MIX7（最終エンドコンテンツ：色数・管数・ギミック密度すべて最大） 281-300
   if(s<=290) return{c:10,t:16,e:6,g:'MIX7',gc:10,cap:5,fc:3,gh:5,rc:3};
   if(s<=300) return{c:11,t:17,e:6,g:'MIX7',gc:11,cap:5,fc:3,gh:5,rc:4};
-  // 401-500：280〜300と同じ難度帯を21ステージ周期で繰り返す（同レベルの新規ステージ）
-  if(s<=500) return stageConfig(280+((s-401)%21));
+  // 501-600：280〜300と同じ難度帯を21ステージ周期で繰り返す（同レベルの新規ステージ）
+  if(s<=600) return stageConfig(280+((s-501)%21));
   return{c:11,t:17,e:6,g:'MIX7',gc:11,cap:5,fc:3,gh:5,rc:4};
 }
 
