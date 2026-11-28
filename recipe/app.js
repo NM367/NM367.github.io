@@ -22,17 +22,17 @@ function drawTags(){
   const box=$('#tags');box.innerHTML='';
   groups.forEach((g,k)=>{
     const d=document.createElement('div');d.className='grp';d.style.setProperty('--c',COL[k%COL.length]);
-    const h=document.createElement('button');h.className='gh';h.textContent=g.g;
+    const h=document.createElement('button');h.className='gh';h.textContent='☐ '+g.g;
     h.onclick=()=>{const on=g.tags.every(t=>sel.has(t));g.tags.forEach(t=>on?sel.delete(t):sel.add(t));sync()};
-    d.append(h);
+    const c=document.createElement('div');c.className='chips';d.append(h,c);
     g.tags.forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.dataset.t=t;
-      b.onclick=()=>{sel.has(t)?sel.delete(t):sel.add(t);sync()};d.append(b)});
+      b.onclick=()=>{sel.has(t)?sel.delete(t):sel.add(t);sync()};c.append(b)});
     box.append(d);
   });
 }
 function sync(){
   document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',sel.has(b.dataset.t)));
-  document.querySelectorAll('.gh').forEach((b,k)=>b.classList.toggle('on',groups[k].tags.length>0&&groups[k].tags.every(t=>sel.has(t))));
+  document.querySelectorAll('.gh').forEach((b,k)=>{const on=groups[k].tags.every(t=>sel.has(t));b.classList.toggle('on',on);b.textContent=(on?'☑ ':'☐ ')+groups[k].g});
   list=sel.size?all.filter(r=>r.tags.some(t=>sel.has(t))):all;
   i=0;view();
 }
@@ -86,5 +86,8 @@ pg.addEventListener('wheel',e=>{e.preventDefault();zoom(z.s*(e.deltaY<0?1.15:.87
 addEventListener('keydown',e=>{if(e.key=='ArrowRight')flip(1);if(e.key=='ArrowLeft')flip(-1)});
 $('#nx').onclick=()=>flip(1);$('#pv').onclick=()=>flip(-1);
 $('#clr').onclick=()=>{sel.clear();sync()};
-$('#tgl').onclick=()=>document.body.classList.toggle('open');
+const tg=()=>{$('#tgl').textContent=document.body.classList.contains('open')?'タグ ▴':'タグ ▾'};
+$('#tgl').onclick=()=>{document.body.classList.toggle('open');tg()};
+if(innerWidth>=900)document.body.classList.add('open');
+tg();
 load();

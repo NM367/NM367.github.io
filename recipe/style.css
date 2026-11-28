@@ -6,20 +6,21 @@ body{display:grid;grid-template:auto auto 1fr/1fr;height:100dvh;color:var(--ink)
 font-family:"Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
 background:conic-gradient(#fbf6ec 25%,#f5ecda 0 50%,#fbf6ec 0 75%,#f5ecda 0) 0 0/40px 40px;
 padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{display:flex;justify-content:space-between;align-items:center;padding:6px 16px;background:var(--ai);color:#fff;border-bottom:4px solid var(--sakura)}
+header{grid-row:1;display:flex;justify-content:space-between;align-items:center;padding:6px 16px;background:var(--ai);color:#fff;border-bottom:4px solid var(--sakura)}
 h1{margin:0;font-size:1.25rem;letter-spacing:.1em}
 button{font:inherit;cursor:pointer}
 #tgl{min-height:44px;padding:0 14px;border:2px solid var(--sakura);border-radius:999px;background:transparent;color:#fff}
-#side{display:none;padding:10px 12px;max-height:42dvh;overflow:auto;background:#fffaf0e6;border-bottom:2px dashed var(--sakura)}
+#side{grid-row:2;display:none;padding:10px 12px;max-height:42dvh;overflow:auto;background:#fffaf0e6;border-bottom:2px dashed var(--sakura)}
 body.open #side{display:block}
-.grp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.gh,.chip{min-height:40px;border-radius:999px;padding:0 14px;border:2px solid var(--c)}
-.gh{background:var(--c);color:#fff;font-weight:bold}
-.gh.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
-.chip{background:#fff;color:var(--ink)}
+.grp{margin-bottom:10px;padding:6px 10px 8px;border-left:6px solid var(--c);border-radius:10px;background:#fff9}
+.gh{display:block;min-height:40px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--c);font-weight:bold;font-size:1.05rem}
+.gh.on{background:var(--c);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:2px}
+.chip{min-height:40px;padding:0 14px;border:2px solid var(--c);border-radius:999px;background:#fff;color:var(--ink)}
 .chip.on{background:var(--c);color:#fff}
 #clr{min-height:40px;padding:0 16px;border:2px dashed var(--ai);border-radius:999px;background:#fff;color:var(--ai)}
-main{display:grid;grid-template-rows:auto 1fr auto auto;min-height:0;padding:10px 12px 0}
+main{grid-row:3;display:grid;grid-template-rows:auto 1fr auto auto;min-height:0;padding:10px 12px 0}
+body:not(.open) main{padding:0}
 #warn{grid-row:1;margin:0 0 8px;padding:6px 12px;border-radius:10px;background:#fde8e8;font-size:.85rem}
 #page{grid-row:2;position:relative;min-height:0;perspective:1200px;touch-action:none;overflow:hidden}
 #page img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 10px #0005);backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -28,7 +29,12 @@ main{display:grid;grid-template-rows:auto 1fr auto auto;min-height:0;padding:10p
 #cap{grid-row:3;margin:6px 0 0;min-height:1.6em;text-align:center;font-size:1.1rem;font-weight:bold}
 nav{grid-row:4;display:flex;gap:16px;align-items:center;justify-content:center;padding:4px 0 10px}
 nav button{width:48px;height:48px;border-radius:50%;border:2px solid var(--sakura);background:#fff;color:var(--ai)}
+body:not(.open) #cap{margin:2px 0 0;font-size:1rem}
+body:not(.open) nav{padding:2px 0 6px}
 @media(min-width:900px){
-body{grid-template:auto 1fr/300px 1fr}
-header{grid-column:1/-1}#tgl{display:none}
-#side{display:block;max-height:none;border:0;border-right:2px dashed var(--sakura)}}
+body{grid-template:auto 1fr/1fr}
+body.open{grid-template:auto 1fr/300px 1fr}
+header{grid-column:1/-1}
+#side{grid-column:1;max-height:none;border:0;border-right:2px dashed var(--sakura)}
+main{grid-row:2;grid-column:1/-1}
+body.open main{grid-column:2}}
