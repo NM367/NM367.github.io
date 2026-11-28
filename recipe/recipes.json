@@ -1,0 +1,7 @@
+[
+  { "file": "recipe/料理名1.jpg", "tags": ["豚肉", "野菜"] },
+  { "file": "recipe/料理名2.jpg", "tags": ["鶏肉", "ご飯"] },
+  { "file": "recipe/料理名3.jpg", "tags": ["味噌汁", "野菜", "豆腐"] },
+  { "file": "recipe/料理名4.jpg", "tags": ["魚", "ご飯"] },
+  { "file": "recipe/料理名5.jpg", "tags": ["デザート"] }
+]
