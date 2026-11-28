@@ -8,16 +8,15 @@ const msg=t=>{warn.textContent=t;warn.hidden=!t};
 
 async function load(){
   try{
-    const get=async(u,j)=>{const r=await fetch(encodeURI(u)+ver);if(!r.ok)throw Error(u);return j?r.json():r.text()};
-    const [t,r]=await Promise.all([get('タグ.txt'),get('recipes.json',1)]);
-    groups=t.replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&l[0]!='#').map(l=>{
-      const [g,s='']=l.split(/[：:]/);return{g:g.trim(),tags:s.split('・').map(x=>x.trim()).filter(Boolean)}});
-    all=r.map(x=>({...x,tags:x.tags||[],title:x.title||x.file.split('/').pop().replace(/\.[^.]+$/,'')}));
+    const res=await fetch('recipes.json'+ver);if(!res.ok)throw Error('recipes.json');
+    const d=await res.json();
+    groups=Object.entries(d.tags).map(([g,tags])=>({g,tags}));
+    all=d.recipes.map(x=>({...x,tags:x.tags||[],title:x.title||x.file.split('/').pop().replace(/\.[^.]+$/,'')}));
     const known=new Set(groups.flatMap(g=>g.tags));
     const bad=[...new Set(all.flatMap(x=>x.tags).filter(t=>!known.has(t)))];
-    if(bad.length)msg('タグ.txt にないタグがあります: '+bad.join('、'));
+    if(bad.length)msg('タグの一覧にないタグがあります: '+bad.join('、'));
     drawTags();sync();
-  }catch(e){msg('読み込めませんでした。recipes.json と タグ.txt を確認してください。('+e.message+')')}
+  }catch(e){msg('読み込めませんでした。recipes.json の書き方を確認してください。('+e.message+')')}
 }
 function drawTags(){
   const box=$('#tags');box.innerHTML='';
