@@ -79,7 +79,7 @@ onAuthStateChanged(auth,u=>{
   unsub=onSnapshot(query(collection(db,"recipes"),orderBy("order")),s=>{
     all=s.docs.map(d=>({id:d.id,...d.data()}));
     const v=$.dataset.view;
-    if(v==="list")fillItems();else if(v==="manage")manage();else if(!v)list();
+    if(v==="list")fillItems();else if(v==="manage")manage();else if(!v||v==="login")list();
   },e=>alert("読み込みに失敗しました: "+e.message));
 });
 
