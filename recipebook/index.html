@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>レシピブック</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#c9324b;--pink:#f7c6d0;--pale:#fff3f5;--ink:#3a2c30;--sub:#8c777c;--bg:#fff;
+--serif:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;--sans:-apple-system,"Hiragino Sans",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding:env(safe-area-inset-top) 18px calc(env(safe-area-inset-bottom) + 24px)}
+h1{font-family:var(--serif);font-weight:700;color:var(--red);font-size:30px;letter-spacing:.08em;margin:26px 0 4px}
+.sub{color:var(--sub);font-size:13px;margin:0 0 18px}
+input[type=search],input[type=password],input[type=text]{width:100%;font-size:17px;padding:13px 18px;border:1.5px solid var(--pink);border-radius:999px;background:var(--pale);color:var(--ink);outline:none}
+input:focus{border-color:var(--red)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 22px;font-size:16px}
+.btn.ghost{background:#fff;color:var(--red);border:1.5px solid var(--pink)}
+.row{display:flex;gap:10px;align-items:center}
+.bar{display:flex;gap:10px;margin:14px 0 6px}
+.bar .btn{flex:1;padding:11px 8px;font-size:15px}
+#items{margin-top:8px}
+.item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--pink);padding:16px 4px;font-family:var(--serif);font-size:18px;color:var(--ink)}
+.item:active{background:var(--pale)}
+.empty{color:var(--sub);padding:32px 0;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;margin:14px 0}
+.link{background:none;border:0;color:var(--red);font-size:16px;padding:8px 0}
+.title{font-family:var(--serif);font-size:22px;font-weight:700;text-align:center;margin:6px 0 14px}
+.stage{perspective:1400px}
+.page{background:var(--pale);border-radius:6px;box-shadow:0 8px 22px rgba(201,50,75,.18);padding:8px;min-height:240px;display:flex;align-items:center;justify-content:center}
+.page img{width:100%;border-radius:3px;display:block}
+.page.next{transform-origin:left center;animation:nx .45s ease}
+.page.prev{transform-origin:right center;animation:pv .45s ease}
+@keyframes nx{from{transform:rotateY(-75deg);opacity:.2}to{transform:none;opacity:1}}
+@keyframes pv{from{transform:rotateY(75deg);opacity:.2}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.page.next,.page.prev{animation:none}}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:18px 0}
+.nav .btn{min-width:96px}
+.nav .btn[disabled]{background:var(--pink);opacity:.6}
+.count{color:var(--sub);font-size:14px}
+.tools{display:flex;justify-content:center;gap:28px}
+.tools .link.del{color:var(--sub)}
+.m{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--pink);padding:10px 0}
+.m span{flex:1;font-family:var(--serif)}
+.m button{background:#fff;border:1.5px solid var(--pink);color:var(--red);border-radius:8px;padding:6px 12px}
+.opt{display:block;padding:10px 2px;font-size:16px}
+h2{font-family:var(--serif);font-size:17px;margin:22px 0 6px;color:var(--red)}
+.msg{color:var(--red);min-height:22px;font-size:14px;margin:10px 0}
+label.file{display:block;border:1.5px dashed var(--pink);border-radius:14px;padding:28px;text-align:center;color:var(--red);margin:14px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,onSnapshot,query,orderBy,setDoc,updateDoc,deleteDoc,getDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ===== ここを自分のFirebase設定に書き換える ===== */
+const FIREBASE_CONFIG={apiKey:"AIzaSyDZDrVXkwdROzlHSUBiGXPPYHcLpDozBK8",authDomain:"recipebook-9339b.firebaseapp.com",projectId:"recipebook-9339b",appId:"1:434792435335:web:a7326d6965dbb8b9a4f222"};
+const FAMILY_EMAIL="fa5577@n125.ex.com"; /* Firebaseに登録した家族用のメールアドレス */
+/* ============================================== */
+
+const app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app);
+const $=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+let all=[],q="",ids=[],pos=0,anim="",unsub=null;
+const photos={};
+const shown=()=>all.filter(r=>!r.deleted);
+const found=()=>shown().filter(r=>norm(r.name).includes(norm(q)));
+
+onAuthStateChanged(auth,u=>{
+  if(unsub){unsub();unsub=null}
+  if(!u){return login()}
+  unsub=onSnapshot(query(collection(db,"recipes"),orderBy("order")),s=>{
+    all=s.docs.map(d=>({id:d.id,...d.data()}));
+    const v=$.dataset.view;
+    if(v==="list")fillItems();else if(v==="manage")manage();else if(!v)list();
+  },e=>alert("読み込みに失敗しました: "+e.message));
+});
+
+function login(msg=""){
+  $.dataset.view="login";
+  $.innerHTML=`<h1>レシピブック</h1><p class="sub">家族のパスワードを入力してください</p>
+  <input id="pw" type="password" placeholder="パスワード" autocomplete="current-password">
+  <div class="msg" id="m">${esc(msg)}</div><button class="btn" id="go">ログイン</button>`;
+  const go=async()=>{try{await signInWithEmailAndPassword(auth,FAMILY_EMAIL,document.getElementById("pw").value)}catch{login("パスワードが違います")}};
+  document.getElementById("go").onclick=go;
+  document.getElementById("pw").onkeydown=e=>{if(e.key==="Enter")go()};
+}
+
+function list(){
+  $.dataset.view="list";
+  $.innerHTML=`<h1>レシピブック</h1><p class="sub" id="cnt"></p>
+  <input type="search" id="q" placeholder="料理名で検索" value="${esc(q)}">
+  <div class="bar"><button class="btn" id="add">写真を追加</button><button class="btn ghost" id="mg">並び替え・復元</button></div>
+  <div id="items"></div><button class="link" id="out" style="margin-top:28px">ログアウト</button>`;
+  document.getElementById("q").oninput=e=>{q=e.target.value;fillItems()};
+  document.getElementById("add").onclick=addView;
+  document.getElementById("mg").onclick=manage;
+  document.getElementById("out").onclick=()=>signOut(auth);
+  fillItems();
+}
+function fillItems(){
+  const r=found();
+  document.getElementById("cnt").textContent=q?`${r.length}件が見つかりました`:`全${shown().length}件`;
+  document.getElementById("items").innerHTML=r.length?r.map(x=>`<button class="item" data-id="${x.id}">${esc(x.name)}</button>`).join(""):`<div class="empty">${q?"見つかりませんでした":"まだレシピがありません。「写真を追加」から登録してください"}</div>`;
+  document.querySelectorAll(".item").forEach(b=>b.onclick=()=>{ids=r.map(x=>x.id);pos=ids.indexOf(b.dataset.id);anim="";view()});
+}
+
+async function photo(id){
+  if(photos[id])return photos[id];
+  const s=await getDoc(doc(db,"photos",id));
+  return photos[id]=s.exists()?s.data().img:"";
+}
+function view(){
+  $.dataset.view="view";
+  const r=all.find(x=>x.id===ids[pos]);
+  if(!r){return list()}
+  $.innerHTML=`<div class="top"><button class="link" id="bk">‹ 一覧へ</button><span class="count">${pos+1} / ${ids.length}</span></div>
+  <div class="title">${esc(r.name)}</div>
+  <div class="stage"><div class="page ${anim}" id="pg"><span class="count">読み込み中…</span></div></div>
+  <div class="nav"><button class="btn" id="pv" ${pos===0?"disabled":""}>‹ 前へ</button><button class="btn" id="nx" ${pos===ids.length-1?"disabled":""}>次へ ›</button></div>
+  <div class="tools"><button class="link" id="rn">名前を変更</button><button class="link del" id="dl">削除</button></div>`;
+  photo(r.id).then(u=>{const p=document.getElementById("pg");if(p&&ids[pos]===r.id)p.innerHTML=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)?`<img src="${u}" alt="${esc(r.name)}">`:"写真が見つかりません"});
+  const go=d=>{if(pos+d<0||pos+d>=ids.length)return;pos+=d;anim=d>0?"next":"prev";view()};
+  document.getElementById("bk").onclick=list;
+  document.getElementById("pv").onclick=()=>go(-1);
+  document.getElementById("nx").onclick=()=>go(1);
+  let x0=null;const st=document.querySelector(".stage");
+  st.ontouchstart=e=>x0=e.touches[0].clientX;
+  st.ontouchend=e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60)go(dx<0?1:-1)};
+  document.getElementById("rn").onclick=async()=>{const n=prompt("新しい料理名",r.name);if(n&&n.trim()){await updateDoc(doc(db,"recipes",r.id),{name:n.trim()});r.name=n.trim();view()}};
+  document.getElementById("dl").onclick=async()=>{if(confirm(`「${r.name}」を削除しますか?\n(「並び替え・復元」から元に戻せます)`)){await updateDoc(doc(db,"recipes",r.id),{deleted:true});ids.splice(pos,1);if(!ids.length)list();else{pos=Math.min(pos,ids.length-1);anim="";view()}}};
+}
+
+async function shrink(file){
+  const b=await createImageBitmap(file),s=Math.min(1,1400/Math.max(b.width,b.height));
+  const c=document.createElement("canvas");c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);
+  c.getContext("2d").drawImage(b,0,0,c.width,c.height);
+  let ql=.82,u;do{u=c.toDataURL("image/jpeg",ql);ql-=.1}while(u.length>900000&&ql>.3);
+  return u;
+}
+function addView(){
+  $.dataset.view="add";
+  $.innerHTML=`<div class="top"><button class="link" id="bk">‹ 一覧へ</button></div><h2>写真を追加</h2>
+  <label class="file" id="lb">JPG写真を選ぶ<input id="f" type="file" accept=".jpg,.jpeg,.JPG,image/jpeg" hidden></label>
+  <input type="text" id="nm" placeholder="料理名(必須)">
+  <h2>表示する位置</h2>
+  <label class="opt"><input type="radio" name="ps" value="top" checked> 一番最初に表示する</label>
+  <label class="opt"><input type="radio" name="ps" value="end"> 一番最後に表示する</label>
+  <div class="msg" id="m"></div><button class="btn" id="ok">追加する</button>`;
+  document.getElementById("bk").onclick=list;
+  const f=document.getElementById("f"),m=document.getElementById("m");
+  f.onchange=()=>document.getElementById("lb").firstChild.textContent=f.files[0]?"選んだ写真: "+f.files[0].name:"JPG写真を選ぶ";
+  document.getElementById("ok").onclick=async()=>{
+    const file=f.files[0],name=document.getElementById("nm").value.trim();
+    if(!file){m.textContent="写真を選んでください";return}
+    if(!name){m.textContent="料理名を入力してください";return}
+    const orders=all.map(r=>r.order);
+    const order=!orders.length?0:document.querySelector('input[name=ps]:checked').value==="top"?Math.min(...orders)-1:Math.max(...orders)+1;
+    m.textContent="追加中…";
+    try{
+      const ref=doc(collection(db,"recipes"));
+      await setDoc(doc(db,"photos",ref.id),{img:await shrink(file)});
+      await setDoc(ref,{name,order,deleted:false,createdAt:Date.now()});
+      list();
+    }catch(e){m.textContent="追加できませんでした: "+e.message}
+  };
+}
+
+function manage(){
+  $.dataset.view="manage";
+  const s=shown(),d=all.filter(r=>r.deleted);
+  $.innerHTML=`<div class="top"><button class="link" id="bk">‹ 一覧へ</button></div><h2>表示順(上が先頭)</h2>
+  ${s.map((r,i)=>`<div class="m"><span>${esc(r.name)}</span><button data-t="${r.id}" data-k="top" ${i===0?"disabled":""}>先頭へ</button><button data-u="${r.id}" ${i===0?"disabled":""}>↑</button><button data-d="${r.id}" ${i===s.length-1?"disabled":""}>↓</button></div>`).join("")||'<div class="empty">レシピがありません</div>'}
+  <h2>削除したレシピ</h2>
+  ${d.map(r=>`<div class="m"><span>${esc(r.name)}</span><button data-r="${r.id}">復元</button><button data-x="${r.id}">完全に削除</button></div>`).join("")||'<div class="empty">ありません</div>'}`;
+  document.getElementById("bk").onclick=list;
+  const swap=async(i,j)=>{const b=writeBatch(db);b.update(doc(db,"recipes",s[i].id),{order:s[j].order});b.update(doc(db,"recipes",s[j].id),{order:s[i].order});await b.commit()};
+  const idx=id=>s.findIndex(r=>r.id===id);
+  $.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const i=idx(b.dataset.u);swap(i,i-1)});
+  $.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const i=idx(b.dataset.d);swap(i,i+1)});
+  $.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>updateDoc(doc(db,"recipes",b.dataset.t),{order:Math.min(...all.map(r=>r.order))-1}));
+  $.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>updateDoc(doc(db,"recipes",b.dataset.r),{deleted:false}));
+  $.querySelectorAll("[data-x]").forEach(b=>b.onclick=async()=>{if(confirm("完全に削除します。元に戻せません。よろしいですか?")){await deleteDoc(doc(db,"photos",b.dataset.x));await deleteDoc(doc(db,"recipes",b.dataset.x))}});
+}
+</script>
+</body>
+</html>
