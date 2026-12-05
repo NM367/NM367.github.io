@@ -57,7 +57,7 @@
 
     /* ステージ共通 */
     .chara-stage {
-      position: relative; width: 100%; height: 110px;
+      position: relative; width: 100%; height: 150px;
       overflow: hidden;
     }
     .stage-top    { margin-bottom: 0.5rem; }
@@ -98,6 +98,11 @@
     </div>
 
     <div class="card-list">
+      <a href="https://nm367.github.io/recipebook/index.html" class="card card--teal">
+        <div class="card-icon"><i class="ti ti-book-2"></i></div>
+        <div class="card-body"><div class="card-name">ちゃぷりレシピブック</div></div>
+        <i class="ti ti-arrow-right card-arrow"></i>
+      </a>
       <a href="https://nm367.github.io/cmdoku/" class="card card--purple">
         <div class="card-icon"><i class="ti ti-cat"></i></div>
         <div class="card-body"><div class="card-name">ちゃぷりミャウドク</div></div>
@@ -156,10 +161,14 @@
       charaList.forEach(function(cfg, i) {
         var el = document.createElement('div');
         el.className = 'chara';
-        el.style.width  = cfg.size + 'px';
-        el.style.height = cfg.size + 'px';
+        var size = Math.round(Math.min(cfg.size, stageW / 5.2));
+        var lane = (i % 2 === 0) ? 0 : 38;
+        el.style.width  = size + 'px';
+        el.style.height = size + 'px';
+        el.style.bottom = lane + 'px';
+        el.style.zIndex = lane === 0 ? 2 : 1;
         el.style.backgroundImage = 'url(' + cfg.src + ')';
-        var initX = Math.floor((stageW / charaList.length) * i + 10);
+        var initX = Math.floor(((stageW - 70) / (charaList.length - 1)) * i);
         el.style.left = initX + 'px';
         var dir = (i % 2 === 0) ? 1 : -1;
         el.style.setProperty('--flip', dir);
@@ -167,7 +176,7 @@
         el.style.animation = 'stepBounce ' + stepDur + 's ease-in-out infinite';
         stage.appendChild(el);
 
-        var node = { el:el, x:initX, vx:cfg.speed*dir, size:cfg.size, jumping:false, pauseUntil:0 };
+        var node = { lane:lane, el:el, x:initX, vx:cfg.speed*dir, size:size, jumping:false, pauseUntil:0 };
         nodes.push(node);
 
         el.addEventListener('click', function() {
@@ -192,6 +201,20 @@
 
       allStages.forEach(function(s) {
         var sw = s.stage.offsetWidth;
+        // 同じ列の動物同士が重なったら、お互い反対向きに離れる
+        for (var a = 0; a < s.nodes.length; a++) {
+          for (var b = a + 1; b < s.nodes.length; b++) {
+            var A = s.nodes[a], B = s.nodes[b];
+            if (A.lane !== B.lane) continue;
+            var gap = Math.abs(A.x - B.x);
+            if (gap < (A.size + B.size) * 0.45) {
+              var left = A.x <= B.x ? A : B, right = left === A ? B : A;
+              left.vx = -Math.abs(left.vx);  left.el.style.setProperty('--flip', '-1');
+              right.vx = Math.abs(right.vx); right.el.style.setProperty('--flip', '1');
+              left.x -= 1; right.x += 1;
+            }
+          }
+        }
         s.nodes.forEach(function(n) {
           if (n.jumping || ts < n.pauseUntil) return;
           n.x += n.vx * dt * 0.06;
