@@ -127,7 +127,7 @@ function view(){
   <div class="nav"><button class="btn" id="pv" ${pos===0?"disabled":""}>‹ 前へ</button><button class="btn" id="nx" ${pos===ids.length-1?"disabled":""}>次へ ›</button></div>
   <div class="tools"><button class="link" id="rn">名前を変更</button><button class="link del" id="dl">削除</button></div>`;
   photo(r.id).then(u=>{const p=document.getElementById("pg");if(p&&ids[pos]===r.id)p.innerHTML=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)?`<img src="${u}" alt="${esc(r.name)}">`:"写真が見つかりません"});
-  const go=d=>{if(pos+d<0||pos+d>=ids.length)return;pos+=d;anim=d>0?"next":"prev";view()};
+  const go=d=>{if(pos+d<0||pos+d>=ids.length)return;pos+=d;anim=d>0?"prev":"next";view()};
   document.getElementById("bk").onclick=list;
   document.getElementById("pv").onclick=()=>go(-1);
   document.getElementById("nx").onclick=()=>go(1);
