@@ -131,9 +131,6 @@ function view(){
   document.getElementById("bk").onclick=list;
   document.getElementById("pv").onclick=()=>go(-1);
   document.getElementById("nx").onclick=()=>go(1);
-  let x0=null;const st=document.querySelector(".stage");
-  st.ontouchstart=e=>x0=e.touches[0].clientX;
-  st.ontouchend=e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60)go(dx<0?1:-1)};
   document.getElementById("rn").onclick=async()=>{const n=prompt("新しい料理名",r.name);if(n&&n.trim()){await updateDoc(doc(db,"recipes",r.id),{name:n.trim()});r.name=n.trim();view()}};
   document.getElementById("dl").onclick=async()=>{if(confirm(`「${r.name}」を削除しますか?\n(「並び替え・復元」から元に戻せます)`)){await updateDoc(doc(db,"recipes",r.id),{deleted:true});ids.splice(pos,1);if(!ids.length)list();else{pos=Math.min(pos,ids.length-1);anim="";view()}}};
 }
